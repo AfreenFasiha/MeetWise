@@ -9,7 +9,6 @@ from app.config import settings
 from app.routers import (
     ai_tools,
     auth_profile,
-    calendar,
     meetings,
     memories,
     participants,
@@ -46,7 +45,6 @@ app.include_router(memories.router)
 app.include_router(participants.router)
 app.include_router(tasks.router)
 app.include_router(ai_tools.router)
-app.include_router(calendar.router)
 app.include_router(search_analytics.router)
 
 

@@ -93,9 +93,11 @@ export function Sidebar({
           onClick={() => navigate('/')}
           className="flex items-center gap-2.5 overflow-hidden text-left"
         >
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-burnt text-white shadow-soft">
-            <Sparkles className="h-4 w-4" />
-          </div>
+          <img
+            src="/logo.jpg"
+            alt="MeetMind AI logo"
+            className="h-9 w-9 shrink-0 rounded-xl bg-limestone object-contain p-0.5"
+          />
           {!collapsed && (
             <div className="min-w-0">
               <div className="truncate text-sm font-semibold tracking-tight text-cream-100">MeetMind AI</div>

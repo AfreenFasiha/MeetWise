@@ -289,7 +289,7 @@ export function MeetingsPage({ scope = 'all' }: { scope?: 'all' | 'upcoming' | '
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Acme Security Discovery Call"
+              placeholder="Acme Security Discovery Call"
             />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

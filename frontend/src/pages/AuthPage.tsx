@@ -57,9 +57,11 @@ export function AuthPage() {
         {/* Editorial Left Column — Warm Cream + Espresso + Burnt Orange accents */}
         <div className="flex flex-col justify-between border-b border-taupe/30 bg-cream-50 p-8 md:border-b-0 md:border-r md:p-12">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-burnt text-white shadow-soft">
-              <Sparkles className="h-4 w-4" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="MeetMind AI logo"
+              className="h-11 w-11 rounded-xl bg-limestone object-contain p-0.5 border border-obsidian/15"
+            />
             <div>
               <div className="text-sm font-semibold tracking-tight text-espresso">MeetMind AI</div>
               <div className="text-[11px] text-taupe-dark">Persistent Meeting Intelligence</div>

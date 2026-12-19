@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Official MeetMind AI Coffee Brand Palette
+        // Official Coffee Brand Palette
         espresso: '#211C18',
         mocha: '#3A3028',
         roasted: '#604633',
@@ -22,9 +22,15 @@ export default {
           dark: '#7A6C5F',
         },
 
-        // Semantic aliases mapped strictly to the official palette
+        // Semantic aliases mapped strictly to the coffee palette
         canvas: '#F5EFE5',
         surface: '#FFFFFF',
+        limestone: '#F5EFE5',
+        pumice: '#F5EFE5',
+        obsidian: '#211C18',
+        chalk: '#FFFFFF',
+        ember: '#C66A3D',
+        sulfur: '#E1A06B',
         cream: {
           50: '#FAF6F0',
           100: '#F5EFE5',
@@ -42,7 +48,7 @@ export default {
           light: '#F0E7DC',
         },
         amberink: {
-          DEFAULT: '#B05A30',
+          DEFAULT: '#C66A3D',
           light: '#F9ECE4',
         },
         rust: {
@@ -56,7 +62,7 @@ export default {
       },
       boxShadow: {
         soft: '0 1px 2px rgba(33, 28, 24, 0.04), 0 6px 20px rgba(33, 28, 24, 0.04)',
-        modal: '0 24px 64px rgba(33, 28, 24, 0.28)',
+        modal: '0 24px 64px rgba(33, 28, 24, 0.24)',
       },
     },
   },

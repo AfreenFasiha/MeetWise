@@ -25,7 +25,6 @@ _COLLECTIONS = (
     "uploaded_files",
     "notifications",
     "memory_records",
-    "calendar_tokens",
     "auth_accounts",
 )
 
@@ -326,7 +325,14 @@ def init_firebase_app() -> Optional[Any]:
             cred_dict = json.loads(settings.firebase_service_account_json)
             cred = credentials.Certificate(cred_dict)
         else:
-            cred = credentials.Certificate(settings.firebase_service_account_path)
+            from app.config import BASE_DIR
+
+            sa_path = Path(settings.firebase_service_account_path)
+            if not sa_path.is_absolute() and not sa_path.exists():
+                candidate = (BASE_DIR / sa_path).resolve()
+                if candidate.exists():
+                    sa_path = candidate
+            cred = credentials.Certificate(str(sa_path))
 
         opts: Dict[str, Any] = {}
         if settings.firebase_project_id:

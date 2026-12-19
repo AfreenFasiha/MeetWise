@@ -7,9 +7,8 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Query
 
 from app.auth import get_current_user
-from app.dependencies import get_calendar_service, get_memory_service
+from app.dependencies import get_memory_service
 from app.models import AuthUser, utc_now_iso
-from app.services.calendar import GoogleCalendarService
 from app.services.memory import HindsightMemoryService
 from app.services.repository import DataRepository, get_repository
 
@@ -30,7 +29,6 @@ def get_dashboard(
     user: AuthUser = Depends(get_current_user),
     repo: DataRepository = Depends(get_repository),
     memory: HindsightMemoryService = Depends(get_memory_service),
-    calendar: GoogleCalendarService = Depends(get_calendar_service),
 ):
     now_iso = utc_now_iso()
     today = now_iso[:10]
@@ -74,7 +72,6 @@ def get_dashboard(
         "reminders": notifications[:5],
         "recent_memories": memories[:5],
         "memory_status": memories_res["memory_status"],
-        "calendar_status": calendar.get_status(user.uid),
     }
 
 

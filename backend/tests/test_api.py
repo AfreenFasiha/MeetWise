@@ -148,8 +148,11 @@ def test_user_isolation_and_critical_memory_workflow():
 
     status = client.get("/api/status", headers=hdr_a).json()
     assert status["transcription"]["configured"] is False
-    assert status["calendar"]["connected"] is False
     assert status["llm"]["configured"] is False
+    assert "calendar" not in status
+
+    pub = client.get("/api/public-config").json()
+    assert "google_calendar_configured" not in pub
 
     # 8. Audio upload without Groq API key must NOT fake transcription
     upload = client.post(

@@ -471,7 +471,7 @@ export function PrepStudioPage() {
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Second meeting — Security & Pricing Review"
+              placeholder="Second meeting — Security & Pricing Review"
             />
           </div>
           <div>
@@ -556,6 +556,11 @@ export function PrepStudioPage() {
                   </div>
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink">{brief.executive_brief}</p>
                   {brief.note && <p className="text-[11px] text-amberink">{brief.note}</p>}
+                  {memoryStatus?.last_error && (
+                    <p className="rounded-lg bg-rust-light px-2.5 py-1.5 text-[11px] text-rust">
+                      Hindsight memory warning: {memoryStatus.last_error}
+                    </p>
+                  )}
                   <div className="border-t border-line pt-3">
                     <ToneAdjuster
                       content={brief.executive_brief}
@@ -900,7 +905,7 @@ export function PrepStudioPage() {
                 <Input
                   value={scenario}
                   onChange={(e) => setScenario(e.target.value)}
-                  placeholder="e.g. Defend the 30-day rollout and security posture"
+                  placeholder="Defend the 30-day rollout and security posture"
                 />
               </div>
             </div>

@@ -123,9 +123,11 @@ export function AppShell() {
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex items-center gap-2 lg:hidden">
-              <div className="flex h-6 w-6 items-center justify-center rounded-md bg-burnt text-white">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
+              <img
+                src="/logo.jpg"
+                alt="MeetMind AI logo"
+                className="h-7 w-7 rounded-lg bg-limestone object-contain p-0.5"
+              />
               <span className="text-sm font-semibold text-espresso">MeetMind AI</span>
             </div>
           </div>

@@ -161,7 +161,7 @@ class HindsightMemoryService:
                         "content": content.strip(),
                         "context": " | ".join(context_parts),
                         "timestamp": now,
-                        "document_id": source_id or memory_id,
+                        "document_id": memory_id,
                         "tags": tags,
                         "metadata": {
                             "app_memory_id": memory_id,
@@ -257,12 +257,15 @@ class HindsightMemoryService:
         participant_names: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
         participant_names = [p for p in (participant_names or []) if p]
-        enriched_query = query
+        enriched_query = (query or "").strip()
         if participant_names:
-            enriched_query = f"{query} {' '.join(participant_names)}".strip()
+            enriched_query = f"{enriched_query} {' '.join(participant_names)}".strip()
+        if not enriched_query:
+            enriched_query = "meeting context concerns decisions commitments requirements"
 
         results: List[Dict[str, Any]] = []
         used_provider = "local_dev_fallback"
+        hindsight_error: Optional[str] = None
 
         # 1. Try real Hindsight recall when configured
         if settings.hindsight_configured:
@@ -275,43 +278,52 @@ class HindsightMemoryService:
                 "limit": limit,
             }
             try:
-                with httpx.Client(timeout=12.0) as client:
+                with httpx.Client(timeout=15.0) as client:
                     resp = client.post(url, json=payload, headers=self._headers())
-                    resp.raise_for_status()
-                    body = resp.json() if resp.content else {}
-                    raw_items = body.get("results", []) if isinstance(body, dict) else []
-                    local_records = {
-                        r.get("hindsight_memory_id"): r
-                        for r in self._repo.list_docs("memory_records", user_id)
-                        if r.get("hindsight_memory_id")
-                    }
-                    for item in raw_items:
-                        mem_text = item.get("text") or item.get("content") or ""
-                        mid = str(item.get("id") or "")
-                        linked = local_records.get(mid)
-                        results.append(
-                            {
-                                "id": linked["id"] if linked else (mid or new_id("hmem")),
-                                "content": mem_text,
-                                "category": linked.get("category", item.get("type", "fact")) if linked else item.get("type", "fact"),
-                                "confidence": linked.get("confidence", "confirmed") if linked else "confirmed",
-                                "source_type": linked.get("source_type", "hindsight") if linked else "hindsight",
-                                "source_id": linked.get("source_id") if linked else None,
-                                "source_label": linked.get("source_label", "Hindsight memory bank") if linked else "Hindsight memory bank",
-                                "participant_names": linked.get("participant_names", []) if linked else [],
-                                "provider": "hindsight",
-                                "live_hindsight": True,
-                                "score": float(item.get("score", 0.8)),
-                                "created_at": linked.get("created_at", item.get("occurred_start") or utc_now_iso()) if linked else utc_now_iso(),
-                            }
-                        )
-                    used_provider = "hindsight"
-                    self._last_error = None
+                    if resp.status_code == 404:
+                        # Brand-new user bank with no retained memories yet
+                        used_provider = "hindsight"
+                        self._last_error = None
+                    else:
+                        resp.raise_for_status()
+                        body = resp.json() if resp.content else {}
+                        raw_items = body.get("results", []) if isinstance(body, dict) else []
+                        all_local = self._repo.list_docs("memory_records", user_id)
+                        by_id = {r["id"]: r for r in all_local if r.get("id")}
+                        by_hindsight_id = {
+                            r.get("hindsight_memory_id"): r
+                            for r in all_local
+                            if r.get("hindsight_memory_id")
+                        }
+                        for item in raw_items:
+                            mem_text = item.get("text") or item.get("content") or ""
+                            mid = str(item.get("id") or "")
+                            doc_id = str(item.get("document_id") or "")
+                            linked = by_id.get(doc_id) or by_hindsight_id.get(mid)
+                            results.append(
+                                {
+                                    "id": linked["id"] if linked else (mid or new_id("hmem")),
+                                    "content": mem_text,
+                                    "category": linked.get("category", item.get("type", "fact")) if linked else item.get("type", "fact"),
+                                    "confidence": linked.get("confidence", "confirmed") if linked else "confirmed",
+                                    "source_type": linked.get("source_type", "hindsight") if linked else "hindsight",
+                                    "source_id": linked.get("source_id") if linked else None,
+                                    "source_label": linked.get("source_label", "Hindsight memory bank") if linked else "Hindsight memory bank",
+                                    "participant_names": linked.get("participant_names", []) if linked else list(item.get("entities") or []),
+                                    "provider": "hindsight",
+                                    "live_hindsight": True,
+                                    "score": float(item.get("score", 0.8)),
+                                    "created_at": linked.get("created_at", item.get("mentioned_at") or utc_now_iso()) if linked else (item.get("mentioned_at") or utc_now_iso()),
+                                }
+                            )
+                        used_provider = "hindsight"
+                        self._last_error = None
             except Exception as exc:
-                self._last_error = str(exc)
+                hindsight_error = str(exc)
+                self._last_error = hindsight_error
                 logger.warning("Hindsight recall failed, using local fallback index: %s", exc)
 
-        # 2. Local fallback retrieval (ranked keyword + participant overlap)
+        # 2. Local fallback retrieval ONLY when Hindsight is unconfigured or errored
         if used_provider != "hindsight":
             records = self._repo.list_docs("memory_records", user_id, order_by="created_at", descending=True)
             scored: List[Tuple[float, Dict[str, Any]]] = []
@@ -322,7 +334,6 @@ class HindsightMemoryService:
                     rec.get("participant_names", []),
                     rec.get("tags", []),
                 )
-                # Always include participant-matching memories when participants are explicitly supplied
                 if participant_names and any(
                     pn.lower() in " ".join(rec.get("participant_names", [])).lower()
                     or pn.lower() in rec.get("content", "").lower()
@@ -340,6 +351,7 @@ class HindsightMemoryService:
             "query": query,
             "provider": used_provider,
             "live_hindsight": used_provider == "hindsight",
+            "hindsight_error": hindsight_error,
             "results": results,
             "memory_status": self.status(user_id),
         }

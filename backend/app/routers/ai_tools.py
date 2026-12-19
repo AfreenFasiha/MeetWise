@@ -45,15 +45,25 @@ def generate_meeting_prep(
             if p.get("name") and p["name"] not in p_names:
                 p_names.append(p["name"])
 
-    # Also match saved participant profiles by name
+    # Match saved participant profiles by name, or detect participant names mentioned in title/objective
+    all_participants = repo.list_docs("participants", user.uid)
     if p_names and not profiles:
-        all_p = repo.list_docs("participants", user.uid)
         low_names = {n.lower() for n in p_names}
-        profiles = [p for p in all_p if (p.get("name") or "").lower() in low_names]
+        profiles = [p for p in all_participants if (p.get("name") or "").lower() in low_names]
         p_ids = [p["id"] for p in profiles]
+    elif not p_names and not profiles:
+        haystack = f"{title} {objective} {payload.context_notes or ''}".lower()
+        for p in all_participants:
+            pname = (p.get("name") or "").strip()
+            if pname and pname.lower() in haystack:
+                profiles.append(p)
+                p_ids.append(p["id"])
+                p_names.append(pname)
 
     # Retrieve relevant historical memories BEFORE generating brief
-    query = f"{title} {objective} {' '.join(p_names)} {payload.context_notes or ''}".strip()
+    query = f"{title} {objective} {' '.join(p_names)}".strip()
+    if not query or query == "Upcoming Meeting":
+        query = "concerns timeline commitments decisions requirements"
     recalled = memory.recall(user.uid, query, limit=15, participant_names=p_names)
     memories = recalled.get("results", [])
 

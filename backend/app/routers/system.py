@@ -4,12 +4,11 @@ from fastapi import APIRouter, Depends
 
 from app.auth import get_current_user
 from app.config import settings
-from app.dependencies import get_calendar_service, get_llm, get_memory_service, get_storage
+from app.dependencies import get_llm, get_memory_service, get_storage
 from app.models import AuthUser, utc_now_iso
-from app.services.calendar import GoogleCalendarService
 from app.services.llm import LLMService
 from app.services.memory import HindsightMemoryService
-from app.services.repository import DataRepository, get_firebase_init_error, get_repository
+from app.services.repository import DataRepository, get_firebase_init_error, get_repository, init_firebase_app
 from app.services.storage import StorageService
 
 router = APIRouter(prefix="/api", tags=["system"])
@@ -27,7 +26,6 @@ def integration_status(
     memory: HindsightMemoryService = Depends(get_memory_service),
     llm: LLMService = Depends(get_llm),
     storage: StorageService = Depends(get_storage),
-    calendar: GoogleCalendarService = Depends(get_calendar_service),
 ):
     return {
         "environment": settings.environment,
@@ -49,7 +47,6 @@ def integration_status(
             "label": "Groq Whisper" if settings.groq_configured else "Unavailable (set GROQ_API_KEY)",
         },
         "memory": memory.ping(user.uid),
-        "calendar": calendar.get_status(user.uid),
     }
 
 
@@ -58,8 +55,7 @@ def public_config():
     return {
         "environment": settings.environment,
         "allow_dev_auth": settings.allow_dev_auth,
-        "firebase_configured": settings.firebase_configured,
+        "firebase_configured": init_firebase_app() is not None,
         "groq_configured": settings.groq_configured,
         "hindsight_configured": settings.hindsight_configured,
-        "google_calendar_configured": settings.google_calendar_configured,
     }

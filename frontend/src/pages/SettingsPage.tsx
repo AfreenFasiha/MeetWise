@@ -167,7 +167,6 @@ export function SettingsPage() {
   if (!status.llm.configured) missingEnv.push('GROQ_API_KEY (Groq LLM + Whisper transcription)');
   if (!status.memory.configured) missingEnv.push('HINDSIGHT_BASE_URL & HINDSIGHT_API_KEY (Live Hindsight memory)');
   if (!status.database.firebase_configured) missingEnv.push('FIREBASE_SERVICE_ACCOUNT_* & VITE_FIREBASE_* (Auth, Firestore, Storage)');
-  if (!status.calendar.configured) missingEnv.push('GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET (Google Calendar OAuth)');
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 p-6 md:p-8">
@@ -190,7 +189,6 @@ export function SettingsPage() {
             { label: 'LLM (Groq)', value: status.llm.label, ok: status.llm.configured },
             { label: 'Transcription', value: status.transcription.label, ok: status.transcription.configured },
             { label: 'Long-Term Memory', value: status.memory.label, ok: status.memory.live_hindsight },
-            { label: 'Google Calendar', value: status.calendar.label, ok: status.calendar.connected },
           ].map((item) => (
             <div key={item.label} className="rounded-lg border border-line bg-canvas p-3">
               <div className="flex items-center justify-between gap-2">

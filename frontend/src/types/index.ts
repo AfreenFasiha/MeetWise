@@ -215,14 +215,6 @@ export interface IntegrationStatus {
   llm: { provider: string; configured: boolean; model?: string | null; label: string };
   transcription: { configured: boolean; provider: string; label: string };
   memory: MemoryStatus;
-  calendar: {
-    configured: boolean;
-    connected: boolean;
-    synced_email?: string | null;
-    last_synced_at?: string | null;
-    last_error?: string | null;
-    label: string;
-  };
 }
 
 export interface MeetingBrief {

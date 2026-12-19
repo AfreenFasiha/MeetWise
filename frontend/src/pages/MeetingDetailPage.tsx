@@ -393,7 +393,7 @@ export function MeetingDetailPage() {
               rows={7}
               value={notesDraft}
               onChange={(e) => setNotesDraft(e.target.value)}
-              placeholder="Paste what was discussed. Example: The client emphasized that security is their primary concern, requested implementation within 30 days, and asked for a detailed cost breakdown."
+              placeholder="The client emphasized that security is their primary concern, requested implementation within 30 days, and asked for a detailed cost breakdown."
             />
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-cream-50 px-3 py-1.5 text-xs font-medium text-ink hover:bg-cream-100">

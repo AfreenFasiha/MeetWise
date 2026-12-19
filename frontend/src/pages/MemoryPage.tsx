@@ -191,7 +191,7 @@ export function MemoryPage() {
           <Input
             value={reflectQuery}
             onChange={(e) => setReflectQuery(e.target.value)}
-            placeholder="Ask your memory bank: e.g. What did the client worry about regarding security or timeline?"
+            placeholder="What did the client worry about regarding security or timeline?"
             className="bg-surface"
           />
           <Button type="submit" disabled={reflecting}>
@@ -315,7 +315,7 @@ export function MemoryPage() {
               rows={3}
               value={newContent}
               onChange={(e) => setNewContent(e.target.value)}
-              placeholder="e.g. Client prefers SOC 2 evidence before signing the contract."
+              placeholder="Client prefers SOC 2 evidence before signing the contract."
             />
           </div>
           <div className="grid grid-cols-2 gap-3">

@@ -350,19 +350,25 @@ class LLMService:
             f"Prior Context:\n{_format_memories_block(existing_memories[:8])}\n\n"
             f"Meeting Notes / Transcript:\n{notes}"
         )
-        try:
-            raw = self._invoke_text(sys_prompt, usr_prompt, temperature=0.15)
-            parsed = _extract_json_block(raw or "")
-            if parsed:
-                parsed["provider"] = "groq"
-                parsed["used_llm"] = True
-                parsed["model"] = settings.groq_model
-                return parsed
-        except Exception as exc:
-            logger.error("Groq analyze_meeting failed: %s", exc)
+        groq_error: Optional[str] = None
+        if settings.groq_configured:
+            try:
+                raw = self._invoke_text(sys_prompt, usr_prompt, temperature=0.15)
+                parsed = _extract_json_block(raw or "")
+                if parsed:
+                    parsed["provider"] = "groq"
+                    parsed["used_llm"] = True
+                    parsed["model"] = settings.groq_model
+                    return parsed
+                groq_error = "Groq returned a non-JSON response."
+            except Exception as exc:
+                groq_error = str(exc)
+                logger.error("Groq analyze_meeting failed: %s", exc)
 
         fallback = _deterministic_extract_meeting(notes, participant_names)
-        fallback["note"] = "Fell back to rule-based extraction because Groq returned an error or invalid JSON."
+        if groq_error:
+            fallback["note"] = f"Groq LLM failed ({groq_error}); extracted using rule-based fallback."
+            fallback["error"] = groq_error
         return fallback
 
     def extract_memories_from_message(self, text: str, participant_names: List[str]) -> List[Dict[str, Any]]:
@@ -396,6 +402,7 @@ class LLMService:
         pending_tasks: List[Dict[str, Any]],
         context_notes: str = "",
     ) -> Dict[str, Any]:
+        groq_error: Optional[str] = None
         if settings.groq_configured:
             sys_prompt = (
                 "You are MeetMind AI's Personalized Meeting Preparation Engine. "
@@ -442,7 +449,10 @@ class LLMService:
                     parsed["used_llm"] = True
                     parsed["model"] = settings.groq_model
                     return parsed
+                groq_error = f"Groq model '{settings.groq_model}' returned a non-JSON response."
+                logger.warning("Groq generate_meeting_brief returned non-JSON: %s", (raw or "")[:200])
             except Exception as exc:
+                groq_error = str(exc)
                 logger.error("Groq generate_meeting_brief failed: %s", exc)
 
         # Transparent structured fallback built strictly from real stored context
@@ -538,9 +548,14 @@ class LLMService:
             ],
             "objections": objections,
             "agenda": agenda,
-            "provider": "context_fallback",
+            "provider": "groq_error_fallback" if groq_error else "context_fallback",
             "used_llm": False,
-            "note": "Assembled directly from stored memories, meetings, and tasks because GROQ_API_KEY is not configured.",
+            "error": groq_error,
+            "note": (
+                f"Groq LLM call failed ({groq_error}); assembled from stored context instead."
+                if groq_error
+                else "Assembled directly from stored memories, meetings, and tasks because GROQ_API_KEY is not configured."
+            ),
         }
 
     def _clamp_agenda(self, items: List[Dict[str, Any]], duration_minutes: int) -> List[Dict[str, Any]]:

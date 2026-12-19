@@ -249,7 +249,6 @@ def delete_all_user_data(
         "action_items",
         "uploaded_files",
         "notifications",
-        "calendar_tokens",
     ):
         counts[col] = repo.delete_where(col, user.uid, {})
     memory_res = {"deleted_count": 0, "hindsight_cleared": False}

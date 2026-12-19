@@ -69,18 +69,6 @@ class Settings:
         default_factory=lambda: os.getenv("FIREBASE_STORAGE_BUCKET", "").strip()
     )
 
-    # Google OAuth & Calendar
-    google_client_id: str = field(default_factory=lambda: os.getenv("GOOGLE_CLIENT_ID", "").strip())
-    google_client_secret: str = field(default_factory=lambda: os.getenv("GOOGLE_CLIENT_SECRET", "").strip())
-    google_redirect_uri: str = field(
-        default_factory=lambda: os.getenv(
-            "GOOGLE_REDIRECT_URI", "http://localhost:8000/api/calendar/callback"
-        ).strip()
-    )
-    frontend_url: str = field(
-        default_factory=lambda: os.getenv("FRONTEND_URL", "http://localhost:5173").strip().rstrip("/")
-    )
-
     @property
     def groq_configured(self) -> bool:
         return bool(self.groq_api_key)
@@ -92,10 +80,6 @@ class Settings:
     @property
     def firebase_configured(self) -> bool:
         return bool(self.firebase_service_account_path or self.firebase_service_account_json)
-
-    @property
-    def google_calendar_configured(self) -> bool:
-        return bool(self.google_client_id and self.google_client_secret)
 
 
 settings = Settings()

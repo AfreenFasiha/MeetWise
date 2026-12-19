@@ -40,7 +40,6 @@ interface DashboardData {
   reminders: NotificationItem[];
   recent_memories: MemoryRecord[];
   memory_status: MemoryStatus;
-  calendar_status: { connected: boolean; configured: boolean; label: string };
 }
 
 export function DashboardPage() {
@@ -94,9 +93,6 @@ export function DashboardPage() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <Badge variant={data.memory_status.live_hindsight ? 'confirmed' : 'warning'}>
               {data.memory_status.live_hindsight ? 'Hindsight Connected' : 'Memory: Local Dev Fallback'}
-            </Badge>
-            <Badge variant={data.calendar_status.connected ? 'confirmed' : 'neutral'}>
-              {data.calendar_status.connected ? 'Calendar Synced' : 'Calendar Not Connected'}
             </Badge>
           </div>
         </div>

@@ -7,7 +7,7 @@ MeetMind AI is a full-stack meeting intelligence platform centered on persistent
 ## Architecture
 
 - **Frontend (`frontend/`)**: React 18, Vite, TypeScript, Tailwind CSS, Lucide React, Firebase Client SDK (Auth).
-- **Backend (`backend/`)**: Python, FastAPI, Uvicorn, Firebase Admin SDK (Auth verification, Cloud Firestore, Firebase Storage), LangChain + Groq API, Google OAuth 2.0 + Google Calendar API.
+- **Backend (`backend/`)**: Python, FastAPI, Uvicorn, Firebase Admin SDK (Auth verification, Cloud Firestore, Firebase Storage), LangChain + Groq API.
 - **Persistent Memory (`backend/app/services/memory.py`)**: Integrated with **Hindsight** REST API (`/v1/default/banks/{bank_id}/memories`, `/memories/recall`, `/reflect`, `/memories/{id}`) using user-isolated memory banks.
 - **Storage Separation**:
   1. Full chat histories & transcripts in Firestore (`sessions`, `messages`).
@@ -22,7 +22,7 @@ MeetMind AI is a full-stack meeting intelligence platform centered on persistent
 - **Meetings** CRUD, document & audio uploads, AI summarization, decision/action-item extraction, and Markdown brief export.
 - **Prep Studio**: Memory-grounded personalized meeting briefs, interactive talking points checklist, objection handling cards, time-boxed agenda builder (15/30/60 min), stakeholder roleplay simulator, follow-up assistant, and tone adjuster.
 - **AI Memory Explorer**: Confirmed vs. inferred badges, origin links, recall & reflect queries, manual curation, and independent deletion controls.
-- **People**, **Tasks & Commitments** (pending, overdue, missed, completed), **Smart Insights**, **Global Search** (with date filters), **Analytics**, **Google Calendar** OAuth sync, and **Settings & Privacy**.
+- **People**, **Tasks & Commitments** (pending, overdue, missed, completed), **Smart Insights**, **Global Search** (with date filters), **Analytics**, internal **Calendar** (month grid, upcoming, and past views), and **Settings & Privacy**.
 
 ## Local Setup
 
@@ -34,7 +34,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-# Add GROQ_API_KEY, HINDSIGHT_BASE_URL/API_KEY, FIREBASE_*, GOOGLE_* as available
+# Add GROQ_API_KEY, HINDSIGHT_BASE_URL/API_KEY, FIREBASE_* as available
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -56,7 +56,6 @@ MeetMind AI never simulates cloud sync, LLM responses, or audio transcription wh
 - **Groq (`GROQ_API_KEY`)**: Required for live chat responses, SSE streaming, roleplay simulation, tone rewriting, and Whisper audio transcription. Without it, chat shows an explicit configuration notice while structured meeting extraction and briefs use transparent rule-based/context fallbacks.
 - **Hindsight (`HINDSIGHT_BASE_URL`, `HINDSIGHT_API_KEY`)**: When unconfigured or unreachable, memories are persisted in a clearly labelled **Local dev fallback** store so the end-to-end cross-session workflow stays testable.
 - **Firebase (`FIREBASE_*`, `VITE_FIREBASE_*`)**: Enables Firebase Auth (including Google Sign-In), Cloud Firestore, and Firebase Storage. Security rules live in `firestore.rules` and `storage.rules`, and composite indexes in `firestore.indexes.json`.
-- **Google Calendar (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`)**: Required for live Google Calendar OAuth sync.
 
 ## Testing
 

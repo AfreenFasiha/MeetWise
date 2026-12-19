@@ -77,9 +77,11 @@ export function OnboardingModal() {
         {/* Left warm cream/beige editorial visual section */}
         <div className="flex flex-col justify-between bg-cream-100 p-8 md:p-10">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-burnt text-white shadow-soft">
-              <Sparkles className="h-4 w-4" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="MeetMind AI logo"
+              className="h-10 w-10 rounded-xl bg-limestone object-contain p-0.5 border border-obsidian/15"
+            />
             <span className="text-sm font-semibold tracking-tight text-espresso">MeetMind AI</span>
           </div>
 
