@@ -5,7 +5,10 @@ node_modules/
 venv/
 .venv/
 __pycache__/
+*.pyc
+.pytest_cache/
 dist/
 build/
+.dev_data/
 gcp-oauth.keys.json
 serviceAccountKey.json

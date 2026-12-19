@@ -1,0 +1,87 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function ownsExistingResource() {
+      return isSignedIn() && resource.data.user_id == request.auth.uid;
+    }
+
+    function ownsNewResource() {
+      return isSignedIn() && request.resource.data.user_id == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /user_preferences/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /sessions/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /messages/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /meetings/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /meeting_summaries/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /participants/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /action_items/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /uploaded_files/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /notifications/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /memory_records/{docId} {
+      allow read, delete: if ownsExistingResource();
+      allow create: if ownsNewResource();
+      allow update: if ownsExistingResource() && ownsNewResource();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
